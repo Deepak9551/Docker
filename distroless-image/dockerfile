@@ -1,0 +1,25 @@
+# stage
+## ( in this we have only the slim image with linux distribution)
+FROM python:3.9-slim AS Builder
+
+WORKDIR /app
+
+COPY . .
+
+RUN pip install -r requirement.txt --target=/app/deps
+
+
+# stage  2
+## ( in this we have only the code and dependency without linux distribution)
+FROM gcr.io/distroless/python3-debian12
+
+WORKDIR /app
+
+COPY --from=builder /app/deps  /app/deps
+COPY --from=builder /app .
+
+ENV PYTHONPATH="/app/deps"
+
+EXPOSE 80
+
+CMD ["python","run.py"]
